@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>한글로 - 韓国語マイクロ学習</title>
+<style>
+:root{
+  --bg:#0f1115;
+  --panel:#1a1d24;
+  --panel2:#22262f;
+  --line:#2c313b;
+  --text:#f5f6fa;
+  --mute:#8a93a6;
+  --orange:#ff9600;
+  --orange-d:#cc7700;
+  --green:#58cc02;
+  --green-d:#46a302;
+  --red:#ff4b4b;
+  --blue:#1cb0f6;
+  --purple:#a560e8;
+  --gold:#ffc800;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Meiryo","Noto Sans CJK JP","Noto Sans KR",system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;display:flex;justify-content:center;background:radial-gradient(1200px 800px at 50% -10%,#1c2030 0%,#0f1115 60%)}
+.app{width:100%;max-width:520px;min-height:100vh;display:flex;flex-direction:column;background:var(--bg);position:relative}
+
+/* ========== TOP BAR ========== */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(15,17,21,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;gap:14px}
+.brand{font-weight:900;font-size:18px;letter-spacing:.5px;background:linear-gradient(135deg,var(--orange),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{margin-left:auto;display:flex;gap:10px;font-weight:800;font-size:14px}
+.stat{display:flex;align-items:center;gap:4px;background:var(--panel);padding:6px 10px;border-radius:14px;border:1px solid var(--line)}
+.stat .ic{font-size:16px}
+.stat.streak{color:var(--orange)}
+.stat.xp{color:var(--gold)}
+.stat.heart{color:var(--red)}
+.stat.gem{color:var(--blue)}
+
+/* ========== MAIN AREA ========== */
+.main{flex:1;padding:16px 14px 110px;overflow-y:auto}
+.section-title{font-size:14px;color:var(--mute);font-weight:800;text-transform:uppercase;letter-spacing:1.2px;margin:18px 4px 10px}
+.section-title:first-child{margin-top:4px}
+
+/* ========== UNIT BANNER ========== */
+.unit-banner{background:linear-gradient(135deg,#2a3548,#1c2336);border-radius:18px;padding:18px 18px;margin-bottom:14px;display:flex;align-items:center;gap:14px;border:1px solid var(--line);position:relative;overflow:hidden}
+.unit-banner::after{content:"";position:absolute;right:-30px;top:-30px;width:140px;height:140px;background:radial-gradient(closest-side,rgba(255,150,0,.15),transparent 70%);pointer-events:none}
+.unit-banner .num{font-weight:900;font-size:11px;color:var(--orange);letter-spacing:1.5px}
+.unit-banner h2{margin:2px 0 0;font-size:18px;font-weight:900}
+.unit-banner p{margin:4px 0 0;font-size:12px;color:var(--mute)}
+.unit-banner .guide{margin-left:auto;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:10px;font-weight:800;font-size:12px;cursor:pointer}
+
+/* ========== LESSON PATH ========== */
+.path{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:8px}
+.node{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;cursor:pointer;position:relative;transition:transform .15s;user-select:none}
+.node:active{transform:scale(.92)}
+.node.locked{background:#2a2f3a;color:#555a68;cursor:not-allowed;box-shadow:inset 0 -5px 0 #20242d}
+.node.active{background:var(--green);box-shadow:0 6px 0 var(--green-d), 0 0 0 6px rgba(88,204,2,.18)}
+.node.done{background:var(--gold);box-shadow:0 5px 0 #c79900}
+.node.boss{background:var(--purple);box-shadow:0 5px 0 #7a3fc4}
+.node.review{background:var(--blue);box-shadow:0 5px 0 #1080c0}
+.node .label{position:absolute;top:-30px;background:var(--panel);color:var(--text);font-size:11px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);white-space:nowrap;font-weight:800}
+.node .label::after{content:"";position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);width:0;height:0;border:5px solid transparent;border-top-color:var(--panel)}
+.node-row{display:flex;justify-content:center;gap:18px}
+.node-row.shift-l{margin-right:90px}
+.node-row.shift-r{margin-left:90px}
+
+/* Path connector */
+.path-wrap{position:relative;padding:30px 0 0}
+
+/* ========== BOTTOM TAB BAR ========== */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:rgba(15,17,21,.97);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:50}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;color:var(--mute);font-size:10px;font-weight:800;cursor:pointer;border-radius:10px;background:transparent}
+.tab .ic{font-size:22px}
+.tab.active{color:var(--green)}
+
+/* ========== LESSON SCREEN ========== */
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:100;display:none;flex-direction:column}
+.overlay.show{display:flex}
+.lesson-top{padding:14px 16px;display:flex;align-items:center;gap:14px;border-bottom:1px solid var(--line)}
+.lesson-top .close{background:none;border:none;color:var(--mute);font-size:26px;cursor:pointer;line-height:1;padding:4px 8px}
+.lesson-top .heart{margin-left:auto;color:var(--red);font-weight:800;font-size:14px;display:flex;align-items:center;gap:4px}
+.progress{flex:1;height:14px;background:var(--panel2);border-radius:10px;overflow:hidden;position:relative}
+.progress-bar{height:100%;background:linear-gradient(180deg,#a3ee5c,var(--green));border-radius:10px;width:0;transition:width .3s ease;position:relative;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+.progress-bar::after{content:"";position:absolute;top:2px;left:6px;right:6px;height:4px;background:rgba(255,255,255,.35);border-radius:6px}
+
+.exercise{flex:1;overflow-y:auto;padding:24px 18px 18px;display:flex;flex-direction:column}
+.q-type{font-size:11px;font-weight:900;letter-spacing:1.5px;color:var(--mute);text-transform:uppercase;margin-bottom:12px}
+.q-prompt{font-size:22px;font-weight:900;line-height:1.4;margin-bottom:18px}
+.q-prompt .ko{color:var(--green);font-weight:900}
+.q-prompt .small{font-size:14px;color:var(--mute);font-weight:600;margin-top:6px;display:block}
+.audio-btn{width:64px;height:64px;border-radius:50%;background:var(--blue);color:#fff;border:none;cursor:pointer;font-size:28px;display:flex;align-items:center;justify-content:center;box-shadow:0 5px 0 #1080c0;margin:6px 0 14px}
+.audio-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1080c0}
+.audio-btn.slow{background:var(--purple);box-shadow:0 5px 0 #7a3fc4;width:50px;height:50px;font-size:22px;margin-left:8px;display:inline-flex;vertical-align:middle}
+.audio-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+
+.choices{display:grid;gap:10px;margin-top:auto}
+.choice{background:var(--panel);border:2px solid var(--line);border-bottom-width:4px;color:var(--text);padding:14px 16px;border-radius:14px;cursor:pointer;font-size:17px;font-weight:800;text-align:left;transition:transform .1s;display:flex;align-items:center;gap:12px}
+.choice:active{transform:translateY(2px)}
+.choice .key{width:26px;height:26px;border:2px solid var(--line);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:var(--mute);font-weight:900}
+.choice.selected{border-color:var(--blue);background:rgba(28,176,246,.12)}
+.choice.selected .key{border-color:var(--blue);color:var(--blue)}
+.choice.correct{border-color:var(--green);background:rgba(88,204,2,.15);color:#a3ee5c}
+.choice.wrong{border-color:var(--red);background:rgba(255,75,75,.15);color:#ff9090}
+.choice.disabled{pointer-events:none;opacity:.55}
+
+.choices.grid2{grid-template-columns:1fr 1fr}
+.choices.grid2 .choice{flex-direction:column;text-align:center;padding:22px 10px;font-size:24px}
+
+/* Tile word arranger */
+.target-area{min-height:60px;border-bottom:2px dashed var(--line);padding:8px 0;margin-bottom:14px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+.bank-area{display:flex;flex-wrap:wrap;gap:8px;border-top:2px dashed var(--line);padding:14px 0 0;min-height:60px}
+.tile{background:var(--panel);border:2px solid var(--line);border-bottom-width:4px;padding:8px 14px;border-radius:10px;font-size:18px;font-weight:800;cursor:pointer;user-select:none}
+.tile.used{visibility:hidden}
+.tile:active{transform:translateY(2px)}
+
+/* Match grid */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.match-cell{background:var(--panel);border:2px solid var(--line);border-bottom-width:4px;padding:14px;border-radius:12px;text-align:center;font-weight:800;font-size:16px;cursor:pointer;min-height:54px;display:flex;align-items:center;justify-content:center}
+.match-cell.sel{border-color:var(--blue);background:rgba(28,176,246,.15)}
+.match-cell.matched{visibility:hidden}
+.match-cell.flash-ok{border-color:var(--green);background:rgba(88,204,2,.2)}
+.match-cell.flash-ng{border-color:var(--red);background:rgba(255,75,75,.2)}
+
+/* Type input */
+.input-row{display:flex;gap:10px;margin-bottom:12px}
+.input-row input{flex:1;background:var(--panel);border:2px solid var(--line);border-bottom-width:4px;color:var(--text);padding:12px 14px;border-radius:12px;font-size:18px;font-weight:700;outline:none}
+.input-row input:focus{border-color:var(--blue)}
+
+/* Bottom feedback */
+.feedback{padding:14px 18px calc(18px + env(safe-area-inset-bottom));border-top:2px solid var(--line);background:var(--panel)}
+.feedback.ok{background:rgba(88,204,2,.08);border-top-color:var(--green)}
+.feedback.ng{background:rgba(255,75,75,.08);border-top-color:var(--red)}
+.feedback h3{margin:0 0 4px;font-size:18px;font-weight:900}
+.feedback h3.ok-c{color:var(--green)}
+.feedback h3.ng-c{color:var(--red)}
+.feedback .ans{margin:6px 0 0;font-size:14px;color:var(--text);font-weight:700}
+.feedback .ans b{color:var(--green)}
+.btn-primary{display:block;width:100%;background:var(--green);color:#fff;border:none;font-weight:900;font-size:16px;padding:16px;border-radius:14px;cursor:pointer;box-shadow:0 5px 0 var(--green-d);text-transform:uppercase;letter-spacing:1px;margin-top:10px}
+.btn-primary:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
+.btn-primary.disabled{background:#3a4051;color:#6a7286;box-shadow:0 5px 0 #2a3040;cursor:not-allowed;pointer-events:none}
+.btn-primary.red{background:var(--red);box-shadow:0 5px 0 #c93838}
+.btn-secondary{display:block;width:100%;background:transparent;color:var(--mute);border:2px solid var(--line);font-weight:800;font-size:14px;padding:12px;border-radius:12px;cursor:pointer;margin-top:10px}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.show{display:flex}
+.modal-card{background:var(--panel);border-radius:18px;padding:24px;max-width:380px;width:100%;text-align:center;border:1px solid var(--line)}
+.modal-card .icon{font-size:64px;margin-bottom:8px}
+.modal-card h2{margin:6px 0 8px;font-size:22px;font-weight:900}
+.modal-card p{margin:0 0 16px;color:var(--mute);font-size:14px;line-height:1.6}
+.reward-row{display:flex;justify-content:center;gap:14px;margin:16px 0}
+.reward{background:var(--panel2);border-radius:12px;padding:10px 14px;font-weight:900;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px}
+.reward .ic{font-size:22px}
+.reward .v{font-size:18px}
+.reward.xp{color:var(--gold)}
+.reward.gem{color:var(--blue)}
+.reward.streak{color:var(--orange)}
+
+/* Pages */
+.page{display:none}
+.page.show{display:block}
+
+/* Profile / settings cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:16px;font-weight:900}
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .lbl{font-weight:700;font-size:14px}
+.row .val{font-weight:900;color:var(--orange)}
+.toggle{position:relative;width:48px;height:26px;background:var(--panel2);border-radius:14px;cursor:pointer;transition:.2s;border:1px solid var(--line)}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}
+.toggle.on{background:var(--green);border-color:var(--green-d)}
+.toggle.on::after{left:24px}
+
+/* Quest */
+.quest-card{background:linear-gradient(135deg,#2b1f3d,#1d1830);border:1px solid #3d2d55;border-radius:14px;padding:14px 16px;margin-bottom:12px}
+.quest-card .qrow{display:flex;align-items:center;gap:12px}
+.quest-card .icon{font-size:30px}
+.quest-card .meta{flex:1}
+.quest-card .meta b{display:block;font-size:14px;font-weight:900}
+.quest-card .meta span{color:var(--mute);font-size:12px}
+.quest-card .qbar{margin-top:8px;height:10px;background:var(--panel2);border-radius:6px;overflow:hidden}
+.quest-card .qbar div{height:100%;background:var(--gold);border-radius:6px}
+
+/* Achievements */
+.ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ach{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-weight:800}
+.ach .ic{font-size:32px;display:block;margin-bottom:4px}
+.ach .nm{font-size:11px}
+.ach.locked{opacity:.35;filter:grayscale(.7)}
+
+/* Leaderboard mock */
+.lb-row{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;font-weight:800}
+.lb-row.me{background:rgba(88,204,2,.12);border-color:var(--green)}
+.lb-rank{width:26px;text-align:center;font-weight:900}
+.lb-name{flex:1}
+.lb-xp{color:var(--gold)}
+
+/* Practice items */
+.prac-item{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;cursor:pointer}
+.prac-item .ic{font-size:28px}
+.prac-item b{display:block;font-size:14px;font-weight:900}
+.prac-item span{display:block;color:var(--mute);font-size:12px;margin-top:2px}
+.prac-item .badge{margin-left:auto;background:var(--red);color:#fff;font-size:11px;font-weight:900;border-radius:10px;padding:3px 8px;min-width:22px;text-align:center}
+
+/* Hangul mat (lesson 1 demo) */
+.hangul-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.hg-cell{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer}
+.hg-cell .ko{font-size:22px;font-weight:900;color:var(--green)}
+.hg-cell .rm{font-size:11px;color:var(--mute);margin-top:2px;font-weight:700}
+
+/* Confetti */
+.confetti{position:fixed;width:8px;height:8px;pointer-events:none;z-index:300}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:0;height:0}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- Top stats bar -->
+  <div class="topbar">
+    <div class="brand">한글로</div>
+    <div class="stats">
+      <div class="stat streak"><span class="ic">🔥</span><span id="s-streak">0</span></div>
+      <div class="stat xp"><span class="ic">⚡</span><span id="s-xp">0</span></div>
+      <div class="stat heart"><span class="ic">❤</span><span id="s-hearts">5</span></div>
+      <div class="stat gem"><span class="ic">💎</span><span id="s-gems">0</span></div>
+    </div>
+  </div>
+
+  <div class="main" id="main">
+
+    <!-- HOME -->
+    <div class="page show" id="page-home">
+      <div id="home-content"></div>
+    </div>
+
+    <!-- PRACTICE -->
+    <div class="page" id="page-practice">
+      <div class="section-title">復習・追加練習</div>
+      <div id="practice-list"></div>
+      <div class="card">
+        <h3>📊 学習統計</h3>
+        <div class="row"><span class="lbl">解いた問題数</span><span class="val" id="st-q">0</span></div>
+        <div class="row"><span class="lbl">正答率</span><span class="val" id="st-acc">-</span></div>
+        <div class="row"><span class="lbl">覚えた語彙</span><span class="val" id="st-words">0</span></div>
+        <div class="row"><span class="lbl">完了レッスン</span><span class="val" id="st-lesson">0</span></div>
+      </div>
+    </div>
+
+    <!-- QUESTS -->
+    <div class="page" id="page-quests">
+      <div class="section-title">本日のクエスト</div>
+      <div id="quest-list"></div>
+      <div class="section-title">実績</div>
+      <div class="ach-grid" id="ach-grid"></div>
+    </div>
+
+    <!-- LEADERBOARD -->
+    <div class="page" id="page-league">
+      <div class="card" style="text-align:center">
+        <div style="font-size:46px">🥉</div>
+        <h3 style="margin-top:6px">ブロンズリーグ</h3>
+        <p style="color:var(--mute);font-size:12px;margin:4px 0 0">今週終了まで残り <b id="lg-days" style="color:var(--orange)">5</b> 日</p>
+      </div>
+      <div class="section-title">今週ランキング</div>
+      <div id="lb-list"></div>
+    </div>
+
+    <!-- PROFILE / SETTINGS -->
+    <div class="page" id="page-profile">
+      <div class="card" style="text-align:center">
+        <div style="font-size:60px">🦉</div>
+        <h3 style="margin-top:4px;font-size:18px">韓国語 学習者</h3>
+        <p style="color:var(--mute);font-size:12px;margin:4px 0 0">学習日: <span id="pf-days">0</span>日 / コース: 韓国語</p>
+        <div class="reward-row">
+          <div class="reward streak"><span class="ic">🔥</span><span class="v" id="pf-streak">0</span></div>
+          <div class="reward xp"><span class="ic">⚡</span><span class="v" id="pf-xp">0</span></div>
+          <div class="reward gem"><span class="ic">💎</span><span class="v" id="pf-gems">0</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>⚙ 設定</h3>
+        <div class="row"><span class="lbl">効果音</span><div class="toggle on" id="t-sound" data-key="sound"></div></div>
+        <div class="row"><span class="lbl">音声 (TTS)</span><div class="toggle on" id="t-tts" data-key="tts"></div></div>
+        <div class="row"><span class="lbl">リスニング問題</span><div class="toggle on" id="t-listen" data-key="listen"></div></div>
+        <div class="row"><span class="lbl">ローマ字表示</span><div class="toggle on" id="t-romaji" data-key="romaji"></div></div>
+        <div class="row"><span class="lbl">本日の目標XP</span><span class="val" id="t-goal">20</span></div>
+      </div>
+
+      <div class="card">
+        <h3>🛍 ショップ</h3>
+        <div class="row"><span class="lbl">❤️ ハート全回復 (50💎)</span><button class="btn-secondary" style="width:auto;padding:8px 14px;margin:0" onclick="buyHearts()">購入</button></div>
+        <div class="row"><span class="lbl">🛡 Streak Freeze (25💎)</span><button class="btn-secondary" style="width:auto;padding:8px 14px;margin:0" onclick="buyFreeze()">購入</button></div>
+        <div class="row"><span class="lbl">⏱ Timer Boost (30💎)</span><button class="btn-secondary" style="width:auto;padding:8px 14px;margin:0" onclick="buyBoost()">購入</button></div>
+      </div>
+
+      <div class="card">
+        <h3>📋 学習データ</h3>
+        <button class="btn-secondary" onclick="resetAll()">⚠ すべての学習データをリセット</button>
+      </div>
+
+      <p style="text-align:center;color:var(--mute);font-size:11px;margin:20px 0 0">한글로 v1.0 · powered by browser TTS · github.com/myudai-uns</p>
+    </div>
+
+  </div>
+
+  <!-- Bottom tab bar -->
+  <div class="tabbar">
+    <div class="tab active" data-page="home"><span class="ic">🏠</span><span>学習</span></div>
+    <div class="tab" data-page="practice"><span class="ic">🔁</span><span>復習</span></div>
+    <div class="tab" data-page="quests"><span class="ic">🎯</span><span>目標</span></div>
+    <div class="tab" data-page="league"><span class="ic">🏆</span><span>リーグ</span></div>
+    <div class="tab" data-page="profile"><span class="ic">👤</span><span>自分</span></div>
+  </div>
+
+  <!-- LESSON OVERLAY -->
+  <div class="overlay" id="lesson">
+    <div class="lesson-top">
+      <button class="close" onclick="quitLesson()">×</button>
+      <div class="progress"><div class="progress-bar" id="prog"></div></div>
+      <div class="heart">❤<span id="lh">5</span></div>
+    </div>
+    <div class="exercise" id="ex"></div>
+    <div class="feedback" id="fb" style="display:none">
+      <h3 id="fb-h"></h3>
+      <div class="ans" id="fb-a"></div>
+      <button class="btn-primary" id="fb-btn" onclick="nextEx()">続ける</button>
+    </div>
+    <div class="feedback" id="check-bar">
+      <button class="btn-primary disabled" id="check-btn" onclick="checkAnswer()">回答する</button>
+      <button class="btn-secondary" onclick="skipEx()">スキップ</button>
+    </div>
+  </div>
+
+  <!-- COMPLETE MODAL -->
+  <div class="modal" id="m-complete">
+    <div class="modal-card">
+      <div class="icon">🎉</div>
+      <h2 id="mc-h">レッスン完了！</h2>
+      <p id="mc-p">よくできました</p>
+      <div class="reward-row">
+        <div class="reward xp"><span class="ic">⚡</span><span class="v" id="mc-xp">+10</span></div>
+        <div class="reward gem"><span class="ic">💎</span><span class="v" id="mc-gem">+1</span></div>
+        <div class="reward streak"><span class="ic">🔥</span><span class="v" id="mc-st">1</span></div>
+      </div>
+      <button class="btn-primary" onclick="closeComplete()">続ける</button>
+    </div>
+  </div>
+
+  <!-- HEARTS-OUT MODAL -->
+  <div class="modal" id="m-hearts">
+    <div class="modal-card">
+      <div class="icon" style="color:var(--red)">💔</div>
+      <h2>ハートがなくなりました</h2>
+      <p>レッスンを続けるにはハートを回復してください</p>
+      <button class="btn-primary" onclick="buyHearts(true)">💎 50で全回復</button>
+      <button class="btn-secondary" onclick="closeHearts()">ホームに戻る</button>
+    </div>
+  </div>
+
+  <!-- GUIDE MODAL -->
+  <div class="modal" id="m-guide">
+    <div class="modal-card" style="text-align:left;max-width:420px">
+      <div style="text-align:center;font-size:40px">📖</div>
+      <h2 style="text-align:center" id="gd-h">ユニットガイド</h2>
+      <div id="gd-c" style="font-size:13px;line-height:1.7;color:var(--text)"></div>
+      <button class="btn-primary" onclick="$('m-guide').classList.remove('show')">閉じる</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ============================================================
+ * 한글로 - Korean micro-learning web app
+ * Single-file static SPA. State persisted in localStorage.
+ * ============================================================ */
+
+const $ = id => document.getElementById(id);
+const STORAGE_KEY = 'hangul_app_v1';
+
+/* ============== DATA: Hangul, vocab, sentences ============== */
+const HANGUL_VOWELS = [
+  {ko:'ㅏ',rm:'a',ja:'ア'},{ko:'ㅑ',rm:'ya',ja:'ヤ'},{ko:'ㅓ',rm:'eo',ja:'オ(口開)'},
+  {ko:'ㅕ',rm:'yeo',ja:'ヨ'},{ko:'ㅗ',rm:'o',ja:'オ'},{ko:'ㅛ',rm:'yo',ja:'ヨ(円)'},
+  {ko:'ㅜ',rm:'u',ja:'ウ'},{ko:'ㅠ',rm:'yu',ja:'ユ'},{ko:'ㅡ',rm:'eu',ja:'ウ(平)'},
+  {ko:'ㅣ',rm:'i',ja:'イ'}
+];
+const HANGUL_CONS = [
+  {ko:'ㄱ',rm:'g/k',ja:'ガ行/カ行'},{ko:'ㄴ',rm:'n',ja:'ナ行'},{ko:'ㄷ',rm:'d/t',ja:'ダ行/タ行'},
+  {ko:'ㄹ',rm:'r/l',ja:'ラ行'},{ko:'ㅁ',rm:'m',ja:'マ行'},{ko:'ㅂ',rm:'b/p',ja:'バ行/パ行'},
+  {ko:'ㅅ',rm:'s',ja:'サ行'},{ko:'ㅇ',rm:'-/ng',ja:'母音/ン'},{ko:'ㅈ',rm:'j',ja:'ジャ行'},
+  {ko:'ㅎ',rm:'h',ja:'ハ行'}
+];
+
+/* Vocabulary by theme. Each: ko, ja (meaning), rm (romanization) */
+const VOCAB = {
+  greet: [
+    {ko:'안녕하세요',ja:'こんにちは',rm:'annyeonghaseyo'},
+    {ko:'안녕히 가세요',ja:'さようなら(去る人へ)',rm:'annyeonghi gaseyo'},
+    {ko:'안녕히 계세요',ja:'さようなら(残る人へ)',rm:'annyeonghi gyeseyo'},
+    {ko:'감사합니다',ja:'ありがとうございます',rm:'gamsahamnida'},
+    {ko:'고맙습니다',ja:'ありがとう',rm:'gomapseumnida'},
+    {ko:'미안합니다',ja:'すみません',rm:'mianhamnida'},
+    {ko:'죄송합니다',ja:'申し訳ありません',rm:'joesonghamnida'},
+    {ko:'네',ja:'はい',rm:'ne'},
+    {ko:'아니요',ja:'いいえ',rm:'aniyo'},
+    {ko:'잘 부탁합니다',ja:'よろしくお願いします',rm:'jal butakhamnida'}
+  ],
+  intro: [
+    {ko:'저는 일본 사람입니다',ja:'私は日本人です',rm:'jeoneun ilbon saram-imnida'},
+    {ko:'이름이 뭐예요',ja:'名前は何ですか',rm:'ireumi mwoyeyo'},
+    {ko:'만나서 반갑습니다',ja:'お会いできて嬉しいです',rm:'mannaseo bangapseumnida'},
+    {ko:'저는 학생입니다',ja:'私は学生です',rm:'jeoneun haksaeng-imnida'},
+    {ko:'어디에서 왔어요',ja:'どこから来ましたか',rm:'eodieseo wasseoyo'},
+    {ko:'한국말 조금 해요',ja:'韓国語が少しできます',rm:'hangungmal jogeum haeyo'}
+  ],
+  num: [
+    {ko:'일',ja:'1',rm:'il'},{ko:'이',ja:'2',rm:'i'},{ko:'삼',ja:'3',rm:'sam'},
+    {ko:'사',ja:'4',rm:'sa'},{ko:'오',ja:'5',rm:'o'},{ko:'육',ja:'6',rm:'yuk'},
+    {ko:'칠',ja:'7',rm:'chil'},{ko:'팔',ja:'8',rm:'pal'},{ko:'구',ja:'9',rm:'gu'},
+    {ko:'십',ja:'10',rm:'sip'},{ko:'백',ja:'100',rm:'baek'},{ko:'천',ja:'1000',rm:'cheon'}
+  ],
+  food: [
+    {ko:'김치',ja:'キムチ',rm:'gimchi'},{ko:'비빔밥',ja:'ビビンバ',rm:'bibimbap'},
+    {ko:'불고기',ja:'プルコギ',rm:'bulgogi'},{ko:'라면',ja:'ラーメン',rm:'ramyeon'},
+    {ko:'김밥',ja:'キンパ',rm:'gimbap'},{ko:'떡볶이',ja:'トッポッキ',rm:'tteokbokki'},
+    {ko:'삼겹살',ja:'サムギョプサル',rm:'samgyeopsal'},{ko:'된장찌개',ja:'テンジャンチゲ',rm:'doenjangjjigae'},
+    {ko:'밥',ja:'ご飯',rm:'bap'},{ko:'물',ja:'水',rm:'mul'},
+    {ko:'커피',ja:'コーヒー',rm:'keopi'},{ko:'맛있어요',ja:'おいしいです',rm:'masisseoyo'}
+  ],
+  travel: [
+    {ko:'어디예요',ja:'どこですか',rm:'eodiyeyo'},
+    {ko:'얼마예요',ja:'いくらですか',rm:'eolmayeyo'},
+    {ko:'화장실은 어디예요',ja:'トイレはどこですか',rm:'hwajangsireun eodiyeyo'},
+    {ko:'역까지 가 주세요',ja:'駅まで行ってください',rm:'yeokkkaji ga juseyo'},
+    {ko:'사진 찍어도 돼요',ja:'写真を撮ってもいいですか',rm:'sajin jjigeodo dwaeyo'},
+    {ko:'도와주세요',ja:'助けてください',rm:'dowajuseyo'}
+  ]
+};
+
+/* Course (Duolingo風 path): セクション → ユニット → レッスン */
+const COURSE = [
+  { unit:1, color:'green', title:'한글基礎 (母音)', desc:'10個の基本母音を覚える',
+    guide:'韓国語の母音は10個。子音「ㅇ」(無音)と組み合わせて発音します。例: ㅇ + ㅏ = 아 (a)',
+    lessons:[
+      { id:'u1l1', title:'母音 ①', items: HANGUL_VOWELS.slice(0,5), kind:'hangul' },
+      { id:'u1l2', title:'母音 ②', items: HANGUL_VOWELS.slice(5),    kind:'hangul' },
+      { id:'u1l3', title:'母音 復習', items: HANGUL_VOWELS,           kind:'hangul', review:true }
+    ]
+  },
+  { unit:2, color:'green', title:'한글基礎 (子音)', desc:'代表10子音を覚える',
+    guide:'韓国語子音は基本14個。本コースはまず10個を学びます。「ㅇ」は語頭で無音、語末でng音。',
+    lessons:[
+      { id:'u2l1', title:'子音 ①', items: HANGUL_CONS.slice(0,5), kind:'hangul' },
+      { id:'u2l2', title:'子音 ②', items: HANGUL_CONS.slice(5),    kind:'hangul' },
+      { id:'u2l3', title:'子音 ボス', items: HANGUL_CONS,           kind:'hangul', boss:true }
+    ]
+  },
+  { unit:3, color:'orange', title:'挨拶ユニット', desc:'基本の挨拶10語',
+    guide:'敬語形 (-ㅂ니다 / -세요) は初対面・目上に対する標準形。フランクな「ありがとう」は감사보다 고마워요。',
+    lessons:[
+      { id:'u3l1', title:'挨拶 ①', items: VOCAB.greet.slice(0,4), kind:'vocab' },
+      { id:'u3l2', title:'挨拶 ②', items: VOCAB.greet.slice(4,8), kind:'vocab' },
+      { id:'u3l3', title:'挨拶 ③', items: VOCAB.greet.slice(8),    kind:'vocab' },
+      { id:'u3l4', title:'挨拶 復習', items: VOCAB.greet,           kind:'vocab', review:true }
+    ]
+  },
+  { unit:4, color:'purple', title:'自己紹介', desc:'名前・国籍・職業',
+    guide:'「-는 ~입니다」は基本の自己紹介文型。語末「-요」を付ければ少し柔らかい敬語になります。',
+    lessons:[
+      { id:'u4l1', title:'自己紹介 ①', items: VOCAB.intro.slice(0,3), kind:'vocab' },
+      { id:'u4l2', title:'自己紹介 ②', items: VOCAB.intro.slice(3),   kind:'vocab' },
+      { id:'u4l3', title:'自己紹介 ボス', items: VOCAB.intro,           kind:'vocab', boss:true }
+    ]
+  },
+  { unit:5, color:'blue', title:'数字', desc:'漢数詞 1-1000',
+    guide:'韓国語数詞は2系統あり (漢数詞・固有数詞)。本ユニットは時間・電話番号で使う漢数詞を学びます。',
+    lessons:[
+      { id:'u5l1', title:'数字 ①', items: VOCAB.num.slice(0,5), kind:'vocab' },
+      { id:'u5l2', title:'数字 ②', items: VOCAB.num.slice(5,10), kind:'vocab' },
+      { id:'u5l3', title:'大数', items: VOCAB.num.slice(10),     kind:'vocab' },
+      { id:'u5l4', title:'数字 復習', items: VOCAB.num,           kind:'vocab', review:true }
+    ]
+  },
+  { unit:6, color:'orange', title:'食事', desc:'人気料理と注文表現',
+    guide:'食堂で「~주세요」(~ください) は超頻出。맛있어요 (おいしい) は感想として必ず使えます。',
+    lessons:[
+      { id:'u6l1', title:'料理 ①', items: VOCAB.food.slice(0,4), kind:'vocab' },
+      { id:'u6l2', title:'料理 ②', items: VOCAB.food.slice(4,8), kind:'vocab' },
+      { id:'u6l3', title:'食卓', items: VOCAB.food.slice(8),     kind:'vocab' },
+      { id:'u6l4', title:'食事 ボス', items: VOCAB.food,         kind:'vocab', boss:true }
+    ]
+  },
+  { unit:7, color:'purple', title:'旅行表現', desc:'観光で使う基本フレーズ',
+    guide:'旅行では「얼마예요?」「어디예요?」を覚えれば大半のシーンに対応可。指差し+このフレーズで通じます。',
+    lessons:[
+      { id:'u7l1', title:'旅行 ①', items: VOCAB.travel.slice(0,3), kind:'vocab' },
+      { id:'u7l2', title:'旅行 ②', items: VOCAB.travel.slice(3),   kind:'vocab' },
+      { id:'u7l3', title:'旅行 ボス', items: VOCAB.travel,         kind:'vocab', boss:true }
+    ]
+  }
+];
+
+/* ================== STATE ================== */
+let state = loadState();
+
+function defaultState(){
+  return {
+    xp: 0,
+    streak: 0,
+    streakLastDate: null,
+    streakFreezes: 0,
+    hearts: 5,
+    heartLastRecover: Date.now(),
+    gems: 30,
+    completed: {},     // {lessonId: timestamp}
+    mistakes: [],      // [{ko, ja, ts}]
+    words: {},         // {ko: mastery (0-5)}
+    settings: { sound:true, tts:true, listen:true, romaji:true, goalXp:20 },
+    quests: null,
+    questsDate: null,
+    todayXp:0,
+    todayDate: null,
+    lifetimeQuestions: 0,
+    lifetimeCorrect: 0,
+    lifetimeLessons: 0,
+    createdAt: Date.now()
+  };
+}
+
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const s = JSON.parse(raw);
+    // Ensure all default keys exist (forward compat)
+    return Object.assign(defaultState(), s);
+  } catch(e){ return defaultState(); }
+}
+function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+/* ================== UTILS ================== */
+function shuffle(a){ const x=[...a]; for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x }
+function rndPick(a, n=1){ return shuffle(a).slice(0,n) }
+function todayStr(){ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate() }
+
+/* ================== STREAK / DAILY ================== */
+function checkStreak(){
+  const t = todayStr();
+  if(state.streakLastDate !== t){
+    if(state.streakLastDate){
+      const last = new Date(state.streakLastDate);
+      const today = new Date();
+      const diff = Math.round((today - last)/86400000);
+      if(diff === 1){ /* 連続継続 */ }
+      else if(diff > 1){
+        if(state.streakFreezes > 0){ state.streakFreezes--; /* 凍結で守る */ }
+        else { state.streak = 0; }
+      }
+    }
+  }
+  if(state.todayDate !== t){ state.todayXp = 0; state.todayDate = t }
+  saveState();
+}
+
+function ensureQuests(){
+  const t = todayStr();
+  if(state.questsDate !== t || !state.quests){
+    state.quests = [
+      {id:'q_xp', icon:'⚡', title:'本日 ' + state.settings.goalXp + ' XP獲得', target: state.settings.goalXp, prog:0, reward: 5},
+      {id:'q_lesson', icon:'🎯', title:'2つのレッスンを完了', target:2, prog:0, reward:10},
+      {id:'q_perfect', icon:'⭐', title:'1つのレッスンをノーミス完了', target:1, prog:0, reward:8}
+    ];
+    state.questsDate = t; saveState();
+  }
+}
+
+/* ================== HEART RECOVERY (1個 / 30分) ================== */
+function recoverHearts(){
+  const now = Date.now();
+  const elapsed = now - (state.heartLastRecover || now);
+  const interval = 30 * 60 * 1000; // 30 min
+  const recover = Math.floor(elapsed / interval);
+  if(recover > 0 && state.hearts < 5){
+    state.hearts = Math.min(5, state.hearts + recover);
+    state.heartLastRecover = now - (elapsed % interval);
+    saveState();
+  }
+}
+setInterval(recoverHearts, 60*1000);
+
+/* ================== TTS ================== */
+let voicesReady = false;
+let koVoice = null;
+function pickVoice(){
+  const voices = speechSynthesis.getVoices();
+  koVoice = voices.find(v=>v.lang && v.lang.toLowerCase().startsWith('ko')) || null;
+  voicesReady = true;
+}
+if('speechSynthesis' in window){
+  speechSynthesis.onvoiceschanged = pickVoice;
+  pickVoice();
+}
+function speak(text, slow=false){
+  if(!state.settings.tts) return;
+  if(!('speechSynthesis' in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'ko-KR';
+  if(koVoice) u.voice = koVoice;
+  u.rate = slow ? 0.55 : 0.95;
+  u.pitch = 1;
+  speechSynthesis.speak(u);
+}
+
+/* ================== UI: Top stats ================== */
+function refreshStats(){
+  $('s-streak').textContent = state.streak;
+  $('s-xp').textContent = state.xp;
+  $('s-hearts').textContent = state.hearts;
+  $('s-gems').textContent = state.gems;
+  $('lh').textContent = state.hearts;
+  if($('pf-streak')) $('pf-streak').textContent = state.streak;
+  if($('pf-xp')) $('pf-xp').textContent = state.xp;
+  if($('pf-gems')) $('pf-gems').textContent = state.gems;
+  if($('pf-days')){
+    const d = Math.max(1, Math.floor((Date.now()-state.createdAt)/86400000)+1);
+    $('pf-days').textContent = d;
+  }
+  if($('st-q')) $('st-q').textContent = state.lifetimeQuestions;
+  if($('st-acc')) $('st-acc').textContent = state.lifetimeQuestions ? Math.round(100*state.lifetimeCorrect/state.lifetimeQuestions)+'%' : '-';
+  if($('st-words')) $('st-words').textContent = Object.keys(state.words).length;
+  if($('st-lesson')) $('st-lesson').textContent = state.lifetimeLessons;
+  if($('t-goal')) $('t-goal').textContent = state.settings.goalXp;
+}
+
+/* ================== HOME PATH RENDER ================== */
+function renderHome(){
+  const root = $('home-content');
+  let html = '';
+  let unlockedNext = true; // first unit always unlocked
+  COURSE.forEach((unit, ui)=>{
+    const completedAll = unit.lessons.every(l => state.completed[l.id]);
+    const hasAny = unit.lessons.some(l => state.completed[l.id]);
+    const isUnlocked = unlockedNext;
+    html += `<div class="unit-banner" style="${isUnlocked?'':'opacity:.55;'}">
+      <div>
+        <div class="num">UNIT ${unit.unit}</div>
+        <h2>${unit.title}</h2>
+        <p>${unit.desc}</p>
+      </div>
+      <button class="guide" onclick="openGuide(${ui})">📖 ガイド</button>
+    </div>`;
+
+    html += `<div class="path">`;
+    let prevDone = true;
+    unit.lessons.forEach((lesson, li)=>{
+      const done = !!state.completed[lesson.id];
+      const active = !done && prevDone && isUnlocked;
+      const locked = !done && !active;
+      let cls = 'node ';
+      let icon = '⭐';
+      if(lesson.boss){ cls += 'boss '; icon = '👑'; }
+      else if(lesson.review){ cls += 'review '; icon = '🔁'; }
+      if(done) cls += 'done';
+      else if(active) cls += 'active';
+      else cls += 'locked';
+      const shift = li%3===1?'shift-l':li%3===2?'shift-r':'';
+      html += `<div class="node-row ${shift}">
+        <div class="${cls}" ${active||done?`onclick="startLesson('${lesson.id}')"`:''}>
+          <span class="label">${lesson.title}</span>
+          ${done?'✓':icon}
+        </div>
+      </div>`;
+      prevDone = done;
+    });
+    html += `</div>`;
+
+    // Section divider
+    if(ui < COURSE.length-1){
+      html += `<div style="height:30px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:11px;font-weight:800;letter-spacing:2px;margin:20px 0">━━━ ${completedAll?'CLEAR':'NEXT'} ━━━</div>`;
+    }
+
+    if(!completedAll) unlockedNext = false; // unit must be cleared to unlock next
+  });
+  root.innerHTML = html;
+}
+
+/* ================== GUIDE MODAL ================== */
+function openGuide(ui){
+  const u = COURSE[ui];
+  $('gd-h').textContent = u.title;
+  let words = '';
+  u.lessons.forEach(l=>{
+    l.items.forEach(it=>{
+      if(it.ko && it.ja){
+        words += `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><b style="color:var(--green)">${it.ko}</b><span style="color:var(--mute)">${it.ja}</span></div>`;
+      }
+    });
+  });
+  $('gd-c').innerHTML = `<p style="color:var(--mute);margin:6px 0 16px">${u.guide}</p>${words}`;
+  $('m-guide').classList.add('show');
+}
+
+/* ================== EXERCISE GENERATION ================== */
+let lessonState = null; // { lesson, exercises[], idx, mistakesInRun, perfect }
+
+function buildExercises(lesson){
+  const items = lesson.items;
+  const all = lesson.items;
+  const exs = [];
+  // For each item, pick 1-2 question types randomly (varying)
+  const types = lesson.kind === 'hangul'
+    ? ['hangulPick','hangulMatch','hangulPickJa']
+    : ['translateChoiceJa','translateChoiceKo','listening','arrange','typing'];
+
+  items.forEach(item=>{
+    const chosen = shuffle(types).slice(0,2);
+    chosen.forEach(t=>{
+      exs.push(makeExercise(t, item, lesson));
+    });
+  });
+  return shuffle(exs).slice(0, Math.min(exs.length, 8 + (lesson.boss?2:0)));
+}
+
+function makeExercise(type, item, lesson){
+  const pool = lesson.items;
+  const distractors = shuffle(pool.filter(p=>p.ko !== item.ko)).slice(0,3);
+  const allChoices = shuffle([item, ...distractors]);
+  switch(type){
+    case 'hangulPick': // ローマ字 → ハングル
+      return {type:'choice', tag:'文字を選ぼう', prompt:`「<b>${item.rm}</b>」と読むのはどれ？`,
+              choices: allChoices.map(c=>c.ko), correct: item.ko};
+    case 'hangulPickJa':
+      return {type:'choice', tag:'発音を選ぼう', prompt:`<span class="ko" style="font-size:42px">${item.ko}</span><span class="small">の発音は？</span>`,
+              choices: allChoices.map(c=>c.ja), correct: item.ja};
+    case 'hangulMatch':
+      return {type:'match', tag:'マッチング', prompt:'文字とローマ字を結びつけよう',
+              left: shuffle(allChoices.map(c=>c.ko)),
+              right: shuffle(allChoices.map(c=>c.rm)),
+              pairs: allChoices.map(c=>[c.ko, c.rm])};
+    case 'translateChoiceJa':
+      return {type:'choice', tag:'意味を選ぼう', prompt:`<span class="ko">${item.ko}</span><span class="small">の意味は？</span>`,
+              choices: allChoices.map(c=>c.ja), correct: item.ja, audio:item.ko};
+    case 'translateChoiceKo':
+      return {type:'choice', tag:'韓国語を選ぼう', prompt:`「<b>${item.ja}</b>」を韓国語で？`,
+              choices: allChoices.map(c=>c.ko), correct: item.ko};
+    case 'listening':
+      return {type:'listening', tag:'聞こえたものは？', prompt:'',
+              choices: allChoices.map(c=>c.ko), correct: item.ko, audio:item.ko};
+    case 'arrange': {
+      // Tile arrangement: split Korean by characters
+      const target = item.ko;
+      const tiles = target.split('');
+      const noise = shuffle(pool.filter(p=>p.ko!==item.ko)).slice(0,1).flatMap(c=>c.ko.split('').slice(0,1));
+      return {type:'arrange', tag:'並べ替え', prompt:`「<b>${item.ja}</b>」を並べ替えよう`,
+              tiles: shuffle([...tiles, ...noise]), correct: target, audio:target};
+    }
+    case 'typing':
+      return {type:'typing', tag:'入力', prompt:`「<b>${item.ja}</b>」を韓国語で入力 (ローマ字可)`,
+              correct: item.ko, alt: item.rm};
+  }
+}
+
+/* ================== START / RUN LESSON ================== */
+function startLesson(lessonId){
+  if(state.hearts <= 0){ $('m-hearts').classList.add('show'); return; }
+  let lesson = null;
+  for(const u of COURSE){ for(const l of u.lessons){ if(l.id === lessonId) lesson = l; } }
+  if(!lesson) return;
+  lessonState = {
+    lesson,
+    exercises: buildExercises(lesson),
+    idx: 0,
+    mistakesInRun: 0,
+    perfect: true,
+    answeredCorrect: 0
+  };
+  $('lesson').classList.add('show');
+  renderEx();
+}
+
+function renderEx(){
+  const ls = lessonState;
+  if(!ls) return;
+  if(ls.idx >= ls.exercises.length){ finishLesson(); return; }
+  const ex = ls.exercises[ls.idx];
+  $('prog').style.width = (100 * ls.idx / ls.exercises.length) + '%';
+  $('fb').style.display = 'none';
+  $('check-bar').style.display = 'block';
+  $('check-btn').classList.add('disabled');
+  $('check-btn').textContent = '回答する';
+
+  const exDiv = $('ex');
+  let html = `<div class="q-type">${ex.tag}</div>`;
+  switch(ex.type){
+    case 'choice': {
+      html += `<div class="q-prompt">${ex.prompt}</div>`;
+      if(ex.audio) html += `<div class="audio-row">
+        <button class="audio-btn" onclick="speak('${escAttr(ex.audio)}')">🔊</button>
+        <button class="audio-btn slow" onclick="speak('${escAttr(ex.audio)}', true)">🐢</button>
+      </div>`;
+      const grid = ex.choices.length === 4 && ex.choices.every(c=>c.length<=2) ? 'grid2' : '';
+      html += `<div class="choices ${grid}" id="choices">`;
+      ex.choices.forEach((c,i)=>{
+        html += `<button class="choice" data-val="${escAttr(c)}" onclick="pickChoice(this)"><span class="key">${i+1}</span><span>${c}</span></button>`;
+      });
+      html += `</div>`;
+      break;
+    }
+    case 'listening': {
+      html += `<div class="q-prompt">音声を聞いて選ぼう</div>`;
+      html += `<div class="audio-row">
+        <button class="audio-btn" onclick="speak('${escAttr(ex.audio)}')">🔊</button>
+        <button class="audio-btn slow" onclick="speak('${escAttr(ex.audio)}', true)">🐢</button>
+      </div>`;
+      html += `<div class="choices" id="choices">`;
+      ex.choices.forEach((c,i)=>{
+        html += `<button class="choice" data-val="${escAttr(c)}" onclick="pickChoice(this)"><span class="key">${i+1}</span><span style="font-size:20px">${c}</span></button>`;
+      });
+      html += `</div>`;
+      // auto play
+      setTimeout(()=>speak(ex.audio), 350);
+      break;
+    }
+    case 'match': {
+      html += `<div class="q-prompt" style="font-size:18px">${ex.prompt}</div>`;
+      html += `<div class="match-grid" id="match-grid">`;
+      const all = [];
+      ex.left.forEach(v => all.push({side:'L', val:v}));
+      ex.right.forEach(v => all.push({side:'R', val:v}));
+      shuffle(all).forEach((c, i)=>{
+        html += `<div class="match-cell" data-side="${c.side}" data-val="${escAttr(c.val)}" onclick="pickMatch(this)">${c.val}</div>`;
+      });
+      html += `</div>`;
+      // Match exercise auto-checks itself
+      $('check-btn').classList.add('disabled');
+      $('check-btn').textContent = '完了したら次へ';
+      break;
+    }
+    case 'arrange': {
+      html += `<div class="q-prompt">${ex.prompt}</div>`;
+      if(ex.audio) html += `<div class="audio-row"><button class="audio-btn" onclick="speak('${escAttr(ex.audio)}')">🔊</button></div>`;
+      html += `<div class="target-area" id="tgt"></div>`;
+      html += `<div class="bank-area" id="bank">`;
+      ex.tiles.forEach((t,i)=>{
+        html += `<button class="tile" data-i="${i}" data-val="${escAttr(t)}" onclick="pickTile(this)">${t}</button>`;
+      });
+      html += `</div>`;
+      break;
+    }
+    case 'typing': {
+      html += `<div class="q-prompt">${ex.prompt}</div>`;
+      html += `<div class="input-row"><input type="text" id="ans-input" autocomplete="off" autocapitalize="off" placeholder="ハングルまたはローマ字" oninput="onTypeInput()"></div>`;
+      html += `<p style="color:var(--mute);font-size:12px">ヒント: 答えのローマ字 = <i>${ex.alt || ''}</i></p>`;
+      setTimeout(()=>$('ans-input') && $('ans-input').focus(), 100);
+      break;
+    }
+  }
+  exDiv.innerHTML = html;
+}
+
+function escAttr(s){ return String(s).replace(/'/g, "\\'").replace(/"/g, "&quot;") }
+
+/* ===== Choice pick ===== */
+let currentSelection = null;
+function pickChoice(el){
+  document.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  currentSelection = el.getAttribute('data-val');
+  $('check-btn').classList.remove('disabled');
+}
+
+/* ===== Match pick ===== */
+let matchSel = null;
+let matchedCount = 0;
+function pickMatch(el){
+  if(el.classList.contains('matched')) return;
+  if(!matchSel){
+    matchSel = el;
+    el.classList.add('sel');
+    return;
+  }
+  if(matchSel === el){ el.classList.remove('sel'); matchSel = null; return; }
+  // both selected - check pair
+  const ex = lessonState.exercises[lessonState.idx];
+  const a = matchSel.getAttribute('data-val');
+  const b = el.getAttribute('data-val');
+  const sideA = matchSel.getAttribute('data-side');
+  const sideB = el.getAttribute('data-side');
+  if(sideA === sideB){
+    matchSel.classList.remove('sel'); matchSel = el; el.classList.add('sel'); return;
+  }
+  // Find pair
+  const ok = ex.pairs.some(([l,r]) => (l===a && r===b) || (l===b && r===a));
+  if(ok){
+    matchSel.classList.add('flash-ok'); el.classList.add('flash-ok');
+    setTimeout(()=>{
+      matchSel.classList.add('matched'); el.classList.add('matched');
+      matchSel = null;
+      matchedCount++;
+      if(matchedCount >= ex.pairs.length){
+        playSfx('correct');
+        showFeedback(true, '全て正解！');
+      }
+    }, 350);
+  } else {
+    matchSel.classList.add('flash-ng'); el.classList.add('flash-ng');
+    const aEl = matchSel, bEl = el;
+    setTimeout(()=>{
+      aEl.classList.remove('flash-ng','sel');
+      bEl.classList.remove('flash-ng','sel');
+      matchSel = null;
+    }, 600);
+    // Count as 1 mistake (only first miss in this exercise)
+    if(!lessonState._matchMissed){
+      lessonState._matchMissed = true;
+      playSfx('wrong');
+    }
+  }
+}
+
+/* ===== Arrange tile pick ===== */
+function pickTile(el){
+  const tgt = $('tgt');
+  if(el.parentElement.id === 'bank'){
+    const clone = el.cloneNode(true);
+    clone.onclick = ()=>returnTile(clone, el);
+    tgt.appendChild(clone);
+    el.classList.add('used');
+  }
+  updateArrangeCheck();
+}
+function returnTile(clone, original){
+  clone.remove();
+  original.classList.remove('used');
+  updateArrangeCheck();
+}
+function updateArrangeCheck(){
+  const tgt = $('tgt');
+  const ex = lessonState.exercises[lessonState.idx];
+  if(tgt.children.length > 0){
+    $('check-btn').classList.remove('disabled');
+  } else {
+    $('check-btn').classList.add('disabled');
+  }
+}
+
+/* ===== Typing input ===== */
+function onTypeInput(){
+  const v = $('ans-input').value.trim();
+  if(v.length > 0) $('check-btn').classList.remove('disabled');
+  else $('check-btn').classList.add('disabled');
+}
+
+/* ===== Check answer ===== */
+function checkAnswer(){
+  if($('check-btn').classList.contains('disabled')) return;
+  const ex = lessonState.exercises[lessonState.idx];
+  let correct = false; let userAns = ''; let expected = ex.correct;
+  switch(ex.type){
+    case 'choice':
+    case 'listening':
+      userAns = currentSelection;
+      correct = userAns === ex.correct;
+      // Mark visual
+      document.querySelectorAll('.choice').forEach(c=>{
+        c.classList.add('disabled');
+        if(c.getAttribute('data-val') === ex.correct) c.classList.add('correct');
+        else if(c.getAttribute('data-val') === userAns && !correct) c.classList.add('wrong');
+      });
+      break;
+    case 'arrange': {
+      const tgt = $('tgt');
+      userAns = Array.from(tgt.children).map(c=>c.getAttribute('data-val')).join('');
+      correct = userAns === ex.correct;
+      break;
+    }
+    case 'typing': {
+      const v = $('ans-input').value.trim();
+      userAns = v;
+      // Accept either Korean or romanization (case-insensitive, spaces collapsed)
+      const norm = s => String(s||'').toLowerCase().replace(/\s+/g,'').replace(/[.,!?]/g,'');
+      correct = norm(v) === norm(ex.correct) || (ex.alt && norm(v) === norm(ex.alt));
+      break;
+    }
+    case 'match':
+      // Already handled in pickMatch, this path runs via "完了したら次へ"
+      // Move to next exercise
+      lessonState.idx++; matchedCount = 0; lessonState._matchMissed = false; renderEx(); return;
+  }
+  showFeedback(correct, ex.correct, userAns);
+}
+
+function showFeedback(correct, expected, user){
+  const ex = lessonState.exercises[lessonState.idx];
+  const fb = $('fb');
+  fb.style.display = 'block';
+  $('check-bar').style.display = 'none';
+  fb.classList.remove('ok','ng');
+  if(correct){
+    fb.classList.add('ok');
+    $('fb-h').className = 'ok-c'; $('fb-h').textContent = '✓ 正解！';
+    $('fb-a').innerHTML = `<b>${expected}</b>`;
+    $('fb-btn').classList.remove('red');
+    $('fb-btn').textContent = '続ける';
+    lessonState.answeredCorrect++;
+    state.lifetimeCorrect++;
+    playSfx('correct');
+    // Update word mastery
+    if(ex.audio || (ex.correct && /[가-힣]/.test(ex.correct))){
+      const key = ex.audio || ex.correct;
+      state.words[key] = Math.min(5, (state.words[key]||0) + 1);
+    }
+  } else {
+    fb.classList.add('ng');
+    $('fb-h').className = 'ng-c'; $('fb-h').textContent = '✗ 不正解';
+    $('fb-a').innerHTML = `正解: <b>${expected}</b>` + (user?`<div style="color:var(--mute);font-size:12px;margin-top:4px">あなた: ${user}</div>`:'');
+    $('fb-btn').classList.add('red');
+    $('fb-btn').textContent = 'もう一度進む';
+    lessonState.perfect = false;
+    lessonState.mistakesInRun++;
+    state.hearts = Math.max(0, state.hearts - 1);
+    state.heartLastRecover = Date.now();
+    // Save mistake for later review
+    if(ex.audio || (ex.correct && typeof ex.correct === 'string')){
+      state.mistakes.push({
+        ko: ex.audio || ex.correct,
+        ja: ex.tag,
+        ts: Date.now()
+      });
+      if(state.mistakes.length > 50) state.mistakes = state.mistakes.slice(-50);
+    }
+    playSfx('wrong');
+    // Re-queue this exercise to ensure mastery
+    lessonState.exercises.push(ex);
+  }
+  state.lifetimeQuestions++;
+  saveState();
+  refreshStats();
+  if(state.hearts <= 0){
+    setTimeout(()=>{
+      $('lesson').classList.remove('show');
+      $('m-hearts').classList.add('show');
+    }, 1200);
+  }
+}
+
+function nextEx(){
+  currentSelection = null; matchedCount = 0; lessonState._matchMissed = false;
+  lessonState.idx++;
+  renderEx();
+}
+function skipEx(){
+  // Skip costs nothing but marks not-perfect
+  lessonState.perfect = false;
+  nextEx();
+}
+
+function quitLesson(){
+  if(confirm('レッスンを終了しますか？進捗は失われます。')){
+    $('lesson').classList.remove('show');
+    lessonState = null;
+  }
+}
+
+function finishLesson(){
+  const ls = lessonState;
+  if(!ls) return;
+  $('prog').style.width = '100%';
+  $('lesson').classList.remove('show');
+
+  // Award
+  let xp = 10;
+  if(ls.lesson.boss) xp += 10;
+  if(ls.lesson.review) xp += 5;
+  if(ls.perfect) xp += 5;
+  let gem = ls.perfect ? 2 : 1;
+  state.xp += xp;
+  state.gems += gem;
+  state.todayXp += xp;
+  state.lifetimeLessons++;
+
+  // Streak
+  const t = todayStr();
+  if(state.streakLastDate !== t){
+    state.streak += 1;
+    state.streakLastDate = t;
+  }
+
+  // Mark complete
+  state.completed[ls.lesson.id] = Date.now();
+
+  // Quests
+  ensureQuests();
+  state.quests.forEach(q=>{
+    if(q.id === 'q_xp') q.prog = Math.min(q.target, state.todayXp);
+    if(q.id === 'q_lesson') q.prog = Math.min(q.target, q.prog + 1);
+    if(q.id === 'q_perfect' && ls.perfect) q.prog = Math.min(q.target, q.prog + 1);
+    if(q.prog >= q.target && !q.claimed){
+      q.claimed = true;
+      state.gems += q.reward;
+    }
+  });
+
+  saveState();
+  refreshStats();
+  renderHome();
+  renderQuests();
+
+  // Show modal
+  $('mc-h').textContent = ls.perfect ? '⭐ パーフェクト！' : 'レッスン完了！';
+  $('mc-p').textContent = ls.perfect ? 'ノーミスでクリア！' : `${ls.answeredCorrect}/${ls.exercises.length} 問正解`;
+  $('mc-xp').textContent = '+' + xp;
+  $('mc-gem').textContent = '+' + gem;
+  $('mc-st').textContent = state.streak;
+  $('m-complete').classList.add('show');
+  confettiBurst();
+}
+function closeComplete(){ $('m-complete').classList.remove('show') }
+function closeHearts(){ $('m-hearts').classList.remove('show') }
+
+/* ================== SOUNDS (Web Audio beeps) ================== */
+let audioCtx = null;
+function playSfx(kind){
+  if(!state.settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.connect(g); g.connect(audioCtx.destination);
+    if(kind==='correct'){
+      o.frequency.setValueAtTime(660, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(990, audioCtx.currentTime+0.2);
+      g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.3);
+      o.start(); o.stop(audioCtx.currentTime+0.3);
+    } else {
+      o.frequency.setValueAtTime(220, audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime+0.25);
+      g.gain.setValueAtTime(0.18, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.3);
+      o.start(); o.stop(audioCtx.currentTime+0.3);
+    }
+  } catch(e){}
+}
+
+/* ================== CONFETTI ================== */
+function confettiBurst(){
+  const colors = ['#ff9600','#58cc02','#1cb0f6','#a560e8','#ffc800','#ff4b4b'];
+  for(let i=0;i<60;i++){
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.background = colors[i%colors.length];
+    c.style.left = (50 + (Math.random()-0.5)*40) + '%';
+    c.style.top = '40%';
+    c.style.transform = `rotate(${Math.random()*360}deg)`;
+    document.body.appendChild(c);
+    const dx = (Math.random()-0.5)*400;
+    const dy = -200 - Math.random()*200;
+    const ang = Math.random()*720;
+    c.animate([
+      {transform:`translate(0,0) rotate(0deg)`, opacity:1},
+      {transform:`translate(${dx}px, ${300}px) rotate(${ang}deg)`, opacity:0}
+    ], {duration:1500+Math.random()*500, easing:'cubic-bezier(.2,.8,.4,1)'}).onfinish = ()=>c.remove();
+  }
+}
+
+/* ================== TABS ================== */
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.getAttribute('data-page')===name));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));
+  $('page-'+name).classList.add('show');
+  if(name==='practice') renderPractice();
+  if(name==='quests') renderQuests();
+  if(name==='league') renderLeague();
+  if(name==='profile') refreshStats();
+}
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click', ()=>switchTab(t.getAttribute('data-page'))));
+
+/* ================== PRACTICE PAGE ================== */
+function renderPractice(){
+  const list = $('practice-list');
+  let html = '';
+  // Mistakes review
+  const recent = state.mistakes.slice(-15).reverse();
+  if(recent.length){
+    html += `<div class="prac-item" onclick="startMistakeReview()">
+      <div class="ic">❌</div><div><b>誤答リプレイ</b><span>過去 ${recent.length} 問を復習</span></div>
+      <div class="badge">${recent.length}</div>
+    </div>`;
+  }
+  // Word practice (mastery < 3)
+  const weak = Object.entries(state.words).filter(([k,v])=>v<3).map(([k])=>k);
+  if(weak.length){
+    html += `<div class="prac-item" onclick="startWordPractice()">
+      <div class="ic">📚</div><div><b>苦手単語ドリル</b><span>定着していない ${weak.length} 語</span></div>
+      <div class="badge">${weak.length}</div>
+    </div>`;
+  }
+  // Listening drill
+  html += `<div class="prac-item" onclick="startListeningDrill()">
+    <div class="ic">🎧</div><div><b>リスニング集中練習</b><span>これまで学んだ単語を聞き取り</span></div>
+  </div>`;
+  // Hangul drill
+  html += `<div class="prac-item" onclick="startHangulDrill()">
+    <div class="ic">가</div><div><b>ハングル早押し</b><span>母音・子音をスピード判定</span></div>
+  </div>`;
+  // Speak (button hint - we don't have full speech recognition cross-browser)
+  html += `<div class="prac-item" onclick="alert('お使いのブラウザの音声入力機能 (マイクボタン等) を使い、表示される韓国語を発話してください。スコア判定は現在β対応です。')">
+    <div class="ic">🎤</div><div><b>スピーキング練習 (β)</b><span>発音を真似て話そう</span></div>
+  </div>`;
+
+  list.innerHTML = html || '<p style="color:var(--mute);text-align:center;padding:30px">まずレッスンを完了して練習対象を増やしましょう</p>';
+}
+
+/* Practice: reuse lesson runner */
+function startMistakeReview(){
+  const recent = state.mistakes.slice(-10);
+  const items = [];
+  recent.forEach(m=>{
+    // Find original item from VOCAB
+    const all = Object.values(VOCAB).flat().concat(HANGUL_VOWELS).concat(HANGUL_CONS);
+    const found = all.find(x => x.ko === m.ko);
+    if(found) items.push(found);
+  });
+  if(!items.length){ alert('復習する誤答がありません'); return; }
+  const fakeLesson = { id:'practice_mistake_'+Date.now(), title:'誤答復習', items, kind:'vocab', review:true };
+  startLessonObj(fakeLesson);
+}
+function startWordPractice(){
+  const weak = Object.entries(state.words).filter(([k,v])=>v<3).map(([k])=>k);
+  const all = Object.values(VOCAB).flat();
+  const items = weak.map(k => all.find(x=>x.ko===k)).filter(Boolean).slice(0,8);
+  if(!items.length){ alert('苦手単語はまだ十分に検出されていません'); return; }
+  startLessonObj({ id:'practice_weak_'+Date.now(), title:'苦手単語', items, kind:'vocab', review:true });
+}
+function startListeningDrill(){
+  const learned = Object.keys(state.words);
+  const all = Object.values(VOCAB).flat();
+  const pool = learned.length ? learned.map(k=>all.find(x=>x.ko===k)).filter(Boolean) : VOCAB.greet.slice(0,5);
+  const items = shuffle(pool).slice(0, 8);
+  startLessonObj({ id:'practice_listen_'+Date.now(), title:'リスニング', items, kind:'vocab', review:true });
+}
+function startHangulDrill(){
+  const items = shuffle([...HANGUL_VOWELS, ...HANGUL_CONS]).slice(0, 10);
+  startLessonObj({ id:'practice_hangul_'+Date.now(), title:'ハングル早押し', items, kind:'hangul', review:true });
+}
+
+function startLessonObj(lesson){
+  if(state.hearts <= 0){ $('m-hearts').classList.add('show'); return; }
+  lessonState = {
+    lesson,
+    exercises: buildExercises(lesson),
+    idx: 0, mistakesInRun: 0, perfect: true, answeredCorrect: 0
+  };
+  $('lesson').classList.add('show');
+  renderEx();
+}
+
+/* ================== QUESTS PAGE ================== */
+function renderQuests(){
+  ensureQuests();
+  let html = '';
+  state.quests.forEach(q=>{
+    const pct = Math.min(100, 100*q.prog/q.target);
+    html += `<div class="quest-card">
+      <div class="qrow">
+        <div class="icon">${q.icon}</div>
+        <div class="meta">
+          <b>${q.title}</b>
+          <span>${q.prog} / ${q.target} ・ 報酬 💎${q.reward}</span>
+        </div>
+        ${q.claimed?'<div style="color:var(--gold);font-weight:900">完了</div>':''}
+      </div>
+      <div class="qbar"><div style="width:${pct}%"></div></div>
+    </div>`;
+  });
+  $('quest-list').innerHTML = html;
+
+  // Achievements
+  const achs = [
+    { id:'first', icon:'🌱', name:'はじめの一歩', cond: state.lifetimeLessons >= 1 },
+    { id:'week', icon:'🔥', name:'7日連続', cond: state.streak >= 7 },
+    { id:'month', icon:'🏆', name:'30日連続', cond: state.streak >= 30 },
+    { id:'xp100', icon:'⚡', name:'100 XP', cond: state.xp >= 100 },
+    { id:'xp1000', icon:'💯', name:'1000 XP', cond: state.xp >= 1000 },
+    { id:'words50', icon:'📚', name:'50語', cond: Object.keys(state.words).length >= 50 },
+    { id:'unit1', icon:'1️⃣', name:'ユニット1', cond: COURSE[0].lessons.every(l=>state.completed[l.id]) },
+    { id:'half', icon:'⛅', name:'半分達成', cond: state.lifetimeLessons >= Math.floor(COURSE.flatMap(u=>u.lessons).length/2) },
+    { id:'all', icon:'🎓', name:'全レッスン', cond: COURSE.flatMap(u=>u.lessons).every(l=>state.completed[l.id]) }
+  ];
+  $('ach-grid').innerHTML = achs.map(a=>`<div class="ach ${a.cond?'':'locked'}"><span class="ic">${a.icon}</span><span class="nm">${a.name}</span></div>`).join('');
+}
+
+/* ================== LEAGUE (mock leaderboard) ================== */
+function renderLeague(){
+  // Mock other users with semi-random XP based on me
+  const myXp = state.xp;
+  const others = [
+    {n:'Yuki', xp: Math.max(50, myXp + 30 + Math.floor(Math.random()*40))},
+    {n:'민수',  xp: Math.max(40, myXp + 12 + Math.floor(Math.random()*30))},
+    {n:'Aoi',  xp: Math.max(30, myXp + 5)},
+    {n:'あなた', xp: myXp, me:true},
+    {n:'Kenta',xp: Math.max(0, myXp - 8)},
+    {n:'지훈',  xp: Math.max(0, myXp - 20)},
+    {n:'Mio',  xp: Math.max(0, myXp - 35)},
+    {n:'Sora', xp: Math.max(0, myXp - 60)},
+  ];
+  others.sort((a,b)=>b.xp-a.xp);
+  $('lb-list').innerHTML = others.map((u,i)=>`<div class="lb-row ${u.me?'me':''}">
+    <div class="lb-rank">${i+1}</div>
+    <div class="lb-name">${u.n}</div>
+    <div class="lb-xp">${u.xp} XP</div>
+  </div>`).join('');
+  // Days remaining: mock = (7 - day-of-week)
+  const dow = new Date().getDay();
+  $('lg-days').textContent = (7 - dow + 1);
+}
+
+/* ================== PROFILE TOGGLES ================== */
+function bindToggles(){
+  document.querySelectorAll('.toggle').forEach(t=>{
+    const k = t.getAttribute('data-key');
+    t.classList.toggle('on', !!state.settings[k]);
+    t.addEventListener('click', ()=>{
+      state.settings[k] = !state.settings[k];
+      t.classList.toggle('on', !!state.settings[k]);
+      saveState();
+    });
+  });
+}
+
+/* ================== SHOP ================== */
+function buyHearts(modal){
+  if(state.gems < 50){ alert('💎が足りません (50必要)'); return; }
+  state.gems -= 50; state.hearts = 5;
+  saveState(); refreshStats();
+  if(modal){ closeHearts(); }
+  alert('❤️ ハート全回復！');
+}
+function buyFreeze(){
+  if(state.gems < 25){ alert('💎が足りません (25必要)'); return; }
+  state.gems -= 25; state.streakFreezes++;
+  saveState(); refreshStats();
+  alert('🛡 Streak Freeze 取得 (' + state.streakFreezes + '個)');
+}
+function buyBoost(){
+  if(state.gems < 30){ alert('💎が足りません (30必要)'); return; }
+  state.gems -= 30; state.xp += 5;
+  saveState(); refreshStats();
+  alert('⏱ Timer Boost +5XP ボーナス！');
+}
+function resetAll(){
+  if(!confirm('本当にすべてのデータを削除しますか？')) return;
+  if(!confirm('元に戻せません。続けますか？')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = defaultState();
+  saveState(); refreshStats(); renderHome(); renderPractice();
+  alert('リセット完了');
+}
+
+/* ================== INIT ================== */
+function init(){
+  recoverHearts();
+  checkStreak();
+  ensureQuests();
+  refreshStats();
+  renderHome();
+  bindToggles();
+  // Keyboard 1-4 for quick choice
+  document.addEventListener('keydown', e=>{
+    if(!$('lesson').classList.contains('show')) return;
+    if($('fb').style.display === 'block' && e.key === 'Enter'){ nextEx(); return; }
+    if(e.key === 'Enter'){ checkAnswer(); return; }
+    const n = parseInt(e.key);
+    if(n>=1 && n<=4){
+      const choices = document.querySelectorAll('#choices .choice');
+      if(choices[n-1]) pickChoice(choices[n-1]);
+    }
+  });
+}
+window.addEventListener('load', init);
+</script>
+</body>
+</html>
